@@ -129,17 +129,24 @@ app.post("/login", async (req, res) => {
   res.json({ token });
 });
 
-// Fetch taks
 app.get("/tasks", async (req, res) => {
-  const cachekey = `all_tasks_${req.user.id}`;
-  const cacheTasks = cache.get(cachekey);
+  const cacheKey = "all_tasks";
+  const cachedTasks = cache.get(cacheKey);
 
-  if (cacheTasks) return res.json(cacheTasks);
+  if (cachedTasks) {
+    return res.json(cachedTasks);
+  }
 
-  const tasks = await Task.find({ userId: req.user.id });
-  cache.set(cachekey, tasks);
-  res.json(tasks);
+  try {
+    const tasks = await Task.find(); // fetch all tasks without filtering
+    cache.set(cacheKey, tasks);
+    res.json(tasks);
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    res.status(500).json({ error: "Failed to fetch tasks" });
+  }
 });
+
 
 // creating a new taks
 app.post("/tasks", validateTask, async (req, res) => {
