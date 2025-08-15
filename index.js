@@ -144,7 +144,7 @@ app.get("/tasks", async (req, res) => {
 // creating a new taks
 app.post("/tasks", validateTask, async (req, res) => {
   const error = validationResult(req);
-  if (!errors.isEmpty()) {
+  if (!error.isEmpty()) {
     return res.status(400).json({ error: error.array });
   }
   const task = new Task(req.body);
